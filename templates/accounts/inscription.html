@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inscription — Tooma{% endblock %}
+
+{% block contenu_public %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-5" style="background: linear-gradient(135deg, #f5f7fc 0%, #e9eef5 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+
+                <!-- Logo et titre -->
+                <div class="text-center mb-4">
+                    <h1 class="display-5 fw-bold" style="color: #4A1FA8;">
+                        Too<span style="color: #F5C518;">ma</span>
+                    </h1>
+                    <p class="text-muted">Rejoignez l’équipe</p>
+                </div>
+
+                <!-- Carte d'inscription -->
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-body p-5">
+                        <h2 class="h4 mb-4 fw-bold" style="color: #4A1FA8;">Créer un compte</h2>
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            {% for field in form %}
+                                <div class="mb-3">
+                                    <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                        {{ field.label }}
+                                    </label>
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <div class="form-text text-muted small">{{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% for error in field.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+
+                            <button type="submit" class="btn btn-tooma w-100 py-2 fw-bold">
+                                Créer mon compte
+                            </button>
+                        </form>
+
+                        <hr class="my-4">
+
+                        <p class="text-center mb-0">
+                            Déjà inscrit ?
+                            <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color: #6C3DE0;">
+                                Se connecter
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

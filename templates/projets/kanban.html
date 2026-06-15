@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Kanban — {{ projet.nom }}{% endblock %}
+
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 fw-semibold">
+        <i class="bi bi-kanban me-2" style="color: var(--tooma-jaune);"></i>
+        Tableau Kanban : {{ projet.nom }}
+    </h1>
+    <a href="{% url 'detail_projet' projet.pk %}" class="btn btn-outline-secondary rounded-pill">
+        <i class="bi bi-arrow-left"></i> Retour au projet
+    </a>
+</div>
+
+<div class="row g-3" id="kanban-board">
+    <!-- Colonne À faire -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-secondary bg-opacity-10 fw-semibold">
+                <i class="bi bi-circle me-1"></i> À faire
+                <span class="badge bg-secondary rounded-pill ms-2">{{ taches_a_faire|length }}</span>
+            </div>
+            <div class="card-body p-2" style="min-height: 300px;">
+                {% for tache in taches_a_faire %}
+                    <div class="card mb-2 border-0 shadow-sm" id="tache-{{ tache.pk }}">
+                        <div class="card-body p-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <strong class="small">{{ tache.titre }}</strong>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-sm btn-outline-warning" 
+                                            hx-post="{% url 'changer_statut_kanban' tache.pk %}"
+                                            hx-vals='{"statut": "en_cours"}'
+                                            hx-target="#kanban-board"
+                                            hx-swap="outerHTML">
+                                        →
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ tache.get_priorite_display }}</small>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small text-center mt-3">Aucune tâche</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne En cours -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-warning bg-opacity-10 fw-semibold">
+                <i class="bi bi-clock me-1"></i> En cours
+                <span class="badge bg-warning rounded-pill ms-2">{{ taches_en_cours|length }}</span>
+            </div>
+            <div class="card-body p-2">
+                {% for tache in taches_en_cours %}
+                    <div class="card mb-2 border-0 shadow-sm">
+                        <div class="card-body p-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <strong class="small">{{ tache.titre }}</strong>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-sm btn-outline-secondary" 
+                                            hx-post="{% url 'changer_statut_kanban' tache.pk %}"
+                                            hx-vals='{"statut": "a_faire"}'
+                                            hx-target="#kanban-board"
+                                            hx-swap="outerHTML">
+                                        ←
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" 
+                                            hx-post="{% url 'changer_statut_kanban' tache.pk %}"
+                                            hx-vals='{"statut": "en_revision"}'
+                                            hx-target="#kanban-board"
+                                            hx-swap="outerHTML">
+                                        →
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ tache.get_priorite_display }}</small>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small text-center mt-3">Aucune tâche</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne En révision -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-info bg-opacity-10 fw-semibold">
+                <i class="bi bi-eye me-1"></i> En révision
+                <span class="badge bg-info rounded-pill ms-2">{{ taches_en_revision|length }}</span>
+            </div>
+            <div class="card-body p-2">
+                {% for tache in taches_en_revision %}
+                    <div class="card mb-2 border-0 shadow-sm">
+                        <div class="card-body p-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <strong class="small">{{ tache.titre }}</strong>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-sm btn-outline-secondary" 
+                                            hx-post="{% url 'changer_statut_kanban' tache.pk %}"
+                                            hx-vals='{"statut": "en_cours"}'
+                                            hx-target="#kanban-board"
+                                            hx-swap="outerHTML">
+                                        ←
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success" 
+                                            hx-post="{% url 'changer_statut_kanban' tache.pk %}"
+                                            hx-vals='{"statut": "terminee"}'
+                                            hx-target="#kanban-board"
+                                            hx-swap="outerHTML">
+                                        ✓
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ tache.get_priorite_display }}</small>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small text-center mt-3">Aucune tâche</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne Terminée -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-success bg-opacity-10 fw-semibold">
+                <i class="bi bi-check-circle me-1"></i> Terminée
+                <span class="badge bg-success rounded-pill ms-2">{{ taches_terminees|length }}</span>
+            </div>
+            <div class="card-body p-2">
+                {% for tache in taches_terminees %}
+                    <div class="card mb-2 border-0 shadow-sm">
+                        <div class="card-body p-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <strong class="small">{{ tache.titre }}</strong>
+                                <button class="btn btn-sm btn-outline-secondary" 
+                                        hx-post="{% url 'changer_statut_kanban' tache.pk %}"
+                                        hx-vals='{"statut": "en_revision"}'
+                                        hx-target="#kanban-board"
+                                        hx-swap="outerHTML">
+                                    ↺
+                                </button>
+                            </div>
+                            <small class="text-muted">{{ tache.get_priorite_display }}</small>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small text-center mt-3">Aucune tâche</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pied de page pour recharger HTMX si nécessaire -->
+<script>
+    document.body.addEventListener('htmx:afterSwap', function(evt) {
+        // Réattacher les événements si besoin (peu nécessaire ici)
+    });
+</script>
+{% endblock %}

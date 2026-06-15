@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Connexion — Tooma{% endblock %}
+
+{% block contenu_public %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-5" style="background: linear-gradient(135deg, #f5f7fc 0%, #e9eef5 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+
+                <!-- Logo et titre -->
+                <div class="text-center mb-4">
+                    <h1 class="display-5 fw-bold" style="color: #4A1FA8;">
+                        Too<span style="color: #F5C518;">ma</span>
+                    </h1>
+                    <p class="text-muted">Gestion de projets d'équipe</p>
+                </div>
+
+                <!-- Carte de connexion -->
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-body p-5">
+                        <h2 class="h4 mb-4 fw-bold" style="color: #4A1FA8;">Connexion</h2>
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="id_username" class="form-label fw-semibold">Nom d'utilisateur</label>
+                                <input type="text" name="username" id="id_username" class="form-control form-control-lg rounded-3" placeholder="exemple: jean.dupond" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="id_password" class="form-label fw-semibold">Mot de passe</label>
+                                <input type="password" name="password" id="id_password" class="form-control form-control-lg rounded-3" placeholder="••••••••" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-tooma w-100 py-2 fw-bold">
+                                Se connecter
+                            </button>
+                        </form>
+
+                        <hr class="my-4">
+
+                        <p class="text-center mb-0">
+                            Pas encore de compte ?
+                            <a href="{% url 'inscription' %}" class="fw-semibold text-decoration-none" style="color: #6C3DE0;">
+                                Inscription gratuite
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

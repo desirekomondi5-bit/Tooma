@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes notifications — Tooma{% endblock %}
+
+{% block contenu %}
+<h1 class="page-title">Mes notifications</h1>
+
+<div class="card-tooma card">
+    <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce));">
+        <h5 class="mb-0 text-white">
+            <i class="bi bi-bell-fill me-2" style="color: var(--tooma-jaune);"></i>
+            Notifications
+        </h5>
+        <a href="{% url 'marquer_tout_lu' %}" class="btn btn-sm btn-warning">Tout marquer comme lu</a>
+    </div>
+    <div class="card-body p-0">
+        {% if notifications %}
+            <ul class="list-group list-group-flush">
+                {% for notif in notifications %}
+                <li class="list-group-item {% if not notif.lu %}bg-light{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1">{{ notif.message }}</p>
+                            <small class="text-muted">{{ notif.date_creation|date:"d/m/Y H:i" }}</small>
+                            {% if notif.lien %}
+                                <a href="{{ notif.lien }}" class="ms-2 btn btn-sm btn-outline-secondary">Voir</a>
+                            {% endif %}
+                        </div>
+                        {% if not notif.lu %}
+                            <a href="{% url 'marquer_lu' notif.pk %}" class="btn btn-sm btn-outline-warning">Marquer lu</a>
+                        {% else %}
+                            <span class="badge bg-success">Lu</span>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                <i class="bi bi-inbox fs-2"></i>
+                <p class="mt-2 mb-0">Aucune notification.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

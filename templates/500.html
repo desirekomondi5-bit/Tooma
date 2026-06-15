@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Erreur interne — Tooma{% endblock %}
+
+{% block contenu %}
+<div class="text-center py-5">
+    <i class="bi bi-bug-fill fs-1" style="color: var(--tooma-jaune);"></i>
+    <h1 class="display-1 fw-bold">500</h1>
+    <p class="lead">Une erreur interne s'est produite. Veuillez réessayer plus tard.</p>
+    <a href="{% url 'dashboard' %}" class="btn btn-warning mt-3">Retour à l'accueil</a>
+</div>
+{% endblock %}

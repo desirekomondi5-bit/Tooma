@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tache.titre }} — Tooma{% endblock %}
+
+{% block contenu %}
+
+<!-- En-tête avec titre, statut et actions -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{% url 'mes_taches' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+        <h1 class="page-title mb-0">{{ tache.titre }}</h1>
+        <span class="badge-tooma ms-2">{{ tache.get_statut_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'modifier_tache' tache.pk %}" class="btn btn-outline-warning btn-sm">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        <a href="{% url 'supprimer_tache' tache.pk %}" class="btn btn-outline-danger btn-sm" 
+           onclick="return confirm('Confirmer la suppression de cette tâche ?');">
+            <i class="bi bi-trash"></i> Supprimer
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-8">
+
+        <!-- Carte d'informations de la tâche -->
+        <div class="card-tooma card mb-4">
+            <div class="card-header py-3" style="
+                background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce));
+                border-radius: 12px 12px 0 0;
+            ">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-info-circle-fill me-2" style="color: var(--tooma-jaune)"></i>
+                    Détails de la tâche
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <p><strong>Description :</strong></p>
+                <p class="text-muted">{{ tache.description|default:"Aucune description." }}</p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Projet :</strong> {{ tache.projet.nom }}</p>
+                        <p><strong>Priorité :</strong> 
+                            <span class="badge bg-secondary">{{ tache.get_priorite_display }}</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Assignée à :</strong> 
+                            {{ tache.assigne_a.get_full_name|default:tache.assigne_a.username|default:"Non assigné" }}
+                        </p>
+                        <p><strong>Créée par :</strong> 
+                            {{ tache.cree_par.get_full_name|default:tache.cree_par.username }}
+                        </p>
+                    </div>
+                </div>
+                {% if tache.date_limite %}
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-calendar" style="color: var(--tooma-violet)"></i>
+                    Date limite : {{ tache.date_limite|date:"d/m/Y" }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Formulaire de changement de statut -->
+        <div class="card-tooma card mb-4">
+            <div class="card-header py-3" style="
+                background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce));
+                border-radius: 12px 12px 0 0;
+            ">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-arrow-repeat me-2" style="color: var(--tooma-jaune)"></i>
+                    Changer le statut
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{% url 'changer_statut' tache.pk %}">
+                    {% csrf_token %}
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label for="statut" class="form-label fw-bold">Nouveau statut :</label>
+                            <select name="statut" id="statut" class="form-select">
+                                <option value="a_faire" {% if tache.statut == 'a_faire' %}selected{% endif %}>À faire</option>
+                                <option value="en_cours" {% if tache.statut == 'en_cours' %}selected{% endif %}>En cours</option>
+                                <option value="en_revision" {% if tache.statut == 'en_revision' %}selected{% endif %}>En révision</option>
+                                <option value="terminee" {% if tache.statut == 'terminee' %}selected{% endif %}>Terminée</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" class="btn btn-warning fw-bold">
+                                <i class="bi bi-check-lg"></i> Mettre à jour
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Section des commentaires -->
+        <div class="card-tooma card">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center" style="
+                background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce));
+                border-radius: 12px 12px 0 0;
+            ">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-chat-dots-fill me-2" style="color: var(--tooma-jaune)"></i>
+                    Commentaires
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <!-- Formulaire d'ajout de commentaire -->
+                <form method="post" action="" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <textarea name="contenu" rows="3" class="form-control" placeholder="Ajouter un commentaire..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-sm">Envoyer</button>
+                </form>
+
+                <!-- Liste des commentaires -->
+                {% if commentaires %}
+                    {% for commentaire in commentaires %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong>{{ commentaire.auteur.username }}</strong>
+                            <small class="text-muted">{{ commentaire.date_creation|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <p class="mb-0">{{ commentaire.contenu }}</p>
+                        {% if commentaire.date_modification != commentaire.date_creation %}
+                        <small class="text-muted">(modifié)</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Aucun commentaire pour le moment.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+        <!-- Carte d'informations supplémentaires (membres du projet) -->
+        <div class="card-tooma card">
+            <div class="card-header py-3" style="
+                background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce));
+                border-radius: 12px 12px 0 0;
+            ">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-people-fill me-2" style="color: var(--tooma-jaune)"></i>
+                    Équipe du projet
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                {% if tache.projet.membres.all %}
+                    {% for membre in tache.projet.membres.all|slice:":5" %}
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <div style="
+                            width: 32px;
+                            height: 32px;
+                            border-radius: 50%;
+                            background-color: var(--tooma-violet-clair);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-weight: bold;
+                            font-size: 0.8rem;
+                        ">
+                            {{ membre.utilisateur.username|first|upper }}
+                        </div>
+                        <span>{{ membre.utilisateur.username }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Aucun membre.</p>
+                {% endif %}
+                <a href="{% url 'detail_projet' tache.projet.pk %}" class="btn btn-sm btn-outline-secondary mt-2">Voir le projet</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

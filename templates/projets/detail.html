@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ projet.nom }} — Tooma{% endblock %}
+
+{% block contenu %}
+
+<!-- En-tête avec titre, statut et actions -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{% url 'liste_projets' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background-color: {{ projet.couleur }};"></div>
+            <h1 class="page-title mb-0">{{ projet.nom }}</h1>
+        </div>
+        <span class="badge-tooma ms-2">{{ projet.get_statut_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'modifier_projet' projet.pk %}" class="btn btn-tooma-modifier btn-sm">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        <a href="{% url 'supprimer_projet' projet.pk %}" class="btn btn-tooma-supprimer btn-sm"
+           onclick="return confirm('Confirmer la suppression de ce projet ?');">
+            <i class="bi bi-trash"></i> Supprimer
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Colonne principale : description + tâches -->
+    <div class="col-md-8">
+
+        <!-- Carte Description -->
+        <div class="card-tooma card mb-4">
+            <div class="card-header py-3" style="background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce)); border-radius: 12px 12px 0 0;">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-info-circle-fill me-2" style="color: var(--tooma-jaune)"></i>
+                    Description
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted">{{ projet.description|default:"Aucune description." }}</p>
+                {% if projet.date_limite %}
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-calendar" style="color: var(--tooma-violet)"></i>
+                    Date limite : {{ projet.date_limite|date:"d/m/Y" }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Carte Tâches -->
+        <div class="card-tooma card">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce)); border-radius: 12px 12px 0 0;">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-check2-square me-2" style="color: var(--tooma-jaune)"></i>
+                    Tâches
+                </h5>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'kanban_projet' projet.pk %}" class="btn btn-sm fw-bold" style="background-color: var(--tooma-jaune); color: var(--tooma-texte); border-radius: 8px;">
+                        <i class="bi bi-kanban"></i> Kanban
+                    </a>
+                    <a href="{% url 'creer_tache' projet.pk %}" class="btn btn-sm fw-bold" style="background-color: var(--tooma-jaune); color: var(--tooma-texte); border-radius: 8px;">
+                        <i class="bi bi-plus-lg"></i> Nouvelle tâche
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if taches %}
+                    {% for tache in taches %}
+                    <a href="{% url 'detail_tache' tache.pk %}" style="text-decoration: none; color: inherit;">
+                        <div class="d-flex align-items-center gap-3 p-3 border-bottom" style="transition: background 0.2s;">
+                            <div>
+                                {% if tache.statut == 'terminee' %}
+                                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                {% elif tache.statut == 'en_cours' %}
+                                    <i class="bi bi-clock-fill fs-5" style="color: var(--tooma-jaune)"></i>
+                                {% elif tache.statut == 'en_revision' %}
+                                    <i class="bi bi-eye-fill text-warning fs-5"></i>
+                                {% else %}
+                                    <i class="bi bi-circle fs-5 text-muted"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-fill">
+                                <p class="mb-0 fw-bold">{{ tache.titre }}</p>
+                                <small class="text-muted">{{ tache.get_priorite_display }}</small>
+                            </div>
+                            {% if tache.assigne_a %}
+                            <div style="width: 28px; height: 28px; border-radius: 50%; background-color: var(--tooma-jaune); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.75rem;">
+                                {{ tache.assigne_a.username|first|upper }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-check2-square fs-2" style="color: var(--tooma-jaune)"></i>
+                    <p class="text-muted mt-2 mb-0">Aucune tâche pour le moment.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne droite : Membres + gestion -->
+    <div class="col-md-4">
+        <div class="card-tooma card">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce)); border-radius: 12px 12px 0 0;">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-people-fill me-2" style="color: var(--tooma-jaune)"></i>
+                    Membres
+                </h5>
+                {% if user_can_manage %}
+                <button type="button" class="btn btn-sm" style="background-color: var(--tooma-jaune); color: var(--tooma-texte); border-radius: 8px;" data-bs-toggle="modal" data-bs-target="#modalAjouterMembre">
+                    <i class="bi bi-plus-lg"></i> Ajouter
+                </button>
+                {% endif %}
+            </div>
+            <div class="card-body p-4">
+                {% for membre in membres %}
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 38px; height: 38px; border-radius: 50%; background-color: var(--tooma-violet-clair); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--tooma-violet);">
+                            {{ membre.utilisateur.username|first|upper }}
+                        </div>
+                        <div>
+                            <p class="mb-0 fw-bold small">{{ membre.utilisateur.username }}</p>
+                            <small class="text-muted">{{ membre.get_role_display }}</small>
+                        </div>
+                    </div>
+                    {% if user_can_manage and membre.utilisateur != request.user %}
+                    <a href="{% url 'retirer_membre' projet.pk membre.utilisateur.pk %}" class="btn btn-sm btn-outline-danger rounded-circle" onclick="return confirm('Retirer ce membre du projet ?')" style="width: 28px; height: 28px; padding: 0; line-height: 1;">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted text-center mb-0">Aucun membre pour le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal : Ajouter un membre -->
+<div class="modal fade" id="modalAjouterMembre" tabindex="-1" aria-labelledby="modalAjouterMembreLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'ajouter_membre' projet.pk %}">
+                {% csrf_token %}
+                <div class="modal-header" style="border-bottom-color: var(--tooma-jaune);">
+                    <h5 class="modal-title fw-semibold" id="modalAjouterMembreLabel">
+                        <i class="bi bi-person-plus me-2" style="color: var(--tooma-jaune);"></i>
+                        Ajouter un membre
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="utilisateur" class="form-label fw-semibold">Utilisateur</label>
+                        <select name="utilisateur" id="utilisateur" class="form-select" required>
+                            <option value="">-- Sélectionner un utilisateur --</option>
+                            {% for user in utilisateurs_disponibles %}
+                            <option value="{{ user.pk }}">{{ user.username }} ({{ user.email }})</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Seuls les utilisateurs non encore membres du projet apparaissent.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label fw-semibold">Rôle</label>
+                        <select name="role" id="role" class="form-select">
+                            <option value="membre">Membre</option>
+                            <option value="chef">Chef de projet</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn" style="background-color: var(--tooma-jaune); color: var(--tooma-texte);">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

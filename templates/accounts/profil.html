@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon profil — Tooma{% endblock %}
+
+{% block contenu %}
+<div class="container py-4">
+
+    <!-- En-tête avec photo et bouton modifier -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5 pb-2 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+            {% if request.user.photo_profil %}
+                <img src="{{ request.user.photo_profil.url }}" alt="Avatar" class="rounded-circle object-fit-cover" style="width: 80px; height: 80px; border: 2px solid var(--tooma-jaune);">
+            {% else %}
+                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background: #f0f2f5;">
+                    <i class="bi bi-person-fill fs-1" style="color: var(--tooma-violet);"></i>
+                </div>
+            {% endif %}
+            <div>
+                <h1 class="h2 fw-semibold mb-0">{{ request.user.get_full_name|default:request.user.username }}</h1>
+                <p class="text-muted mb-0">{{ request.user.email }}</p>
+                {% if request.user.role %}
+                    <span class="badge bg-warning text-dark mt-1 px-3 py-1 rounded-pill">{{ request.user.get_role_display }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <a href="{% url 'modifier_profil' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+            <i class="bi bi-pencil-square me-1"></i> Modifier
+        </a>
+    </div>
+
+    <!-- Section Informations personnelles -->
+    <h5 class="fw-semibold mb-3" style="color: var(--tooma-violet);">
+        <i class="bi bi-person-circle me-2" style="color: var(--tooma-jaune);"></i>
+        Informations personnelles
+    </h5>
+    <div class="row g-4 mb-5">
+        <!-- Nom complet -->
+        <div class="col-md-6">
+            <div class="mb-2">
+                <span class="fw-bold" style="color: var(--tooma-violet);">Nom complet</span>
+            </div>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-3">
+                    {{ request.user.get_full_name|default:"—" }}
+                </div>
+            </div>
+        </div>
+        <!-- Nom d'utilisateur -->
+        <div class="col-md-6">
+            <div class="mb-2">
+                <span class="fw-bold" style="color: var(--tooma-violet);">Nom d'utilisateur</span>
+            </div>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-3">
+                    {{ request.user.username }}
+                </div>
+            </div>
+        </div>
+        <!-- Email -->
+        <div class="col-md-6">
+            <div class="mb-2">
+                <span class="fw-bold" style="color: var(--tooma-violet);">Adresse e-mail</span>
+            </div>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-3">
+                    {{ request.user.email }}
+                </div>
+            </div>
+        </div>
+        <!-- Bio -->
+        <div class="col-md-6">
+            <div class="mb-2">
+                <span class="fw-bold" style="color: var(--tooma-violet);">Bio</span>
+            </div>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-3">
+                    {{ request.user.bio|default:"Aucune biographie"|linebreaksbr }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Sécurité -->
+    <h5 class="fw-semibold mb-3" style="color: var(--tooma-violet);">
+        <i class="bi bi-shield-lock me-2" style="color: var(--tooma-jaune);"></i>
+        Sécurité
+    </h5>
+    <div class="row g-4">
+        <!-- Mot de passe -->
+        <div class="col-md-6">
+            <div class="mb-2">
+                <span class="fw-bold" style="color: var(--tooma-violet);">Mot de passe</span>
+            </div>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-3 d-flex justify-content-between align-items-center">
+                    <span class="text-muted">··········</span>
+                    <a href="{% url 'changer_mot_de_passe' %}" class="btn btn-sm btn-link text-warning text-decoration-none p-0">Changer</a>
+                </div>
+            </div>
+        </div>
+        <!-- Dernière connexion -->
+        <div class="col-md-6">
+            <div class="mb-2">
+                <span class="fw-bold" style="color: var(--tooma-violet);">Dernière connexion</span>
+            </div>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-3">
+                    {{ request.user.last_login|date:"d/m/Y à H:i"|default:"Première connexion" }}
+                </div>
+            </div>
+        </div>
+        <!-- Date d'inscription -->
+        <div class="col-md-6">
+            <div class="mb-2">
+                <span class="fw-bold" style="color: var(--tooma-violet);">Membre depuis</span>
+            </div>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-3">
+                    {{ request.user.date_joined|date:"d/m/Y" }}
+                </div>
+            </div>
+        </div>
+        <!-- Notifications non lues -->
+        <div class="col-md-6">
+            <div class="mb-2">
+                <span class="fw-bold" style="color: var(--tooma-violet);">Notifications non lues</span>
+            </div>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-3">
+                    {{ notifications_non_lues }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pied de page -->
+    <div class="text-center text-muted small mt-5 pt-3 border-top">
+        <i class="bi bi-dot"></i> Tooma — Gestion de projets professionnels
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tooma{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{% static 'css/tooma.css' %}" rel="stylesheet">
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+
+{% if request.user.is_authenticated %}
+
+    <div class="sidebar">
+        <div class="sidebar-logo">Too<span>ma</span></div>
+
+        <nav class="mt-4">
+            <a href="{% url 'dashboard' %}" class="sidebar-link">
+                <i class="bi bi-grid-fill"></i> Dashboard
+            </a>
+            <a href="{% url 'liste_projets' %}" class="sidebar-link">
+                <i class="bi bi-folder-fill"></i> Projets
+            </a>
+            <a href="{% url 'mes_taches' %}" class="sidebar-link">
+                <i class="bi bi-check2-square"></i> Mes tâches
+            </a>
+            <a href="{% url 'liste_notifications' %}" class="sidebar-link">
+                <i class="bi bi-bell-fill"></i> Notifications
+                {% if notifications_non_lues > 0 %}
+                <span class="notification-badge ms-auto">
+                    {{ notifications_non_lues }}
+                </span>
+                {% endif %}
+            </a>
+        </nav>
+
+        <div class="position-absolute bottom-0 w-100 p-3">
+            <a href="{% url 'profil' %}" class="sidebar-link">
+                <i class="bi bi-person-circle"></i> {{ request.user.username }}
+            </a>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-start">
+                    <i class="bi bi-box-arrow-left"></i> Déconnexion
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="main-content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block contenu %}
+        {% endblock %}
+    </div>
+
+{% else %}
+
+    {% block contenu_public %}
+    {% endblock %}
+
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/htmx.org@1.9.10"></script>
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

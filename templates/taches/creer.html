@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouvelle Tâche — Tooma{% endblock %}
+
+{% block contenu %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{% url 'detail_projet' projet.pk %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h1 class="page-title mb-0">Nouvelle Tâche</h1>
+        </div>
+
+        <div class="alert mb-4" style="
+            background-color: var(--tooma-jaune-clair);
+            border-left: 4px solid var(--tooma-jaune);
+            border-radius: 8px;
+        ">
+            <i class="bi bi-folder-fill" style="color: var(--tooma-violet)"></i>
+            Projet : <strong>{{ projet.nom }}</strong>
+        </div>
+
+        <div class="card-tooma card">
+            <div class="card-header py-3" style="
+                background: linear-gradient(135deg, var(--tooma-violet), var(--tooma-violet-fonce));
+                border-radius: 12px 12px 0 0;
+            ">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-plus-circle-fill me-2" style="color: var(--tooma-jaune)"></i>
+                    Détails de la tâche
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: var(--tooma-violet-fonce)">
+                            Titre
+                        </label>
+                        {{ form.titre }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: var(--tooma-violet-fonce)">
+                            Description
+                        </label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold" style="color: var(--tooma-violet-fonce)">
+                                Priorité
+                            </label>
+                            {{ form.priorite }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold" style="color: var(--tooma-violet-fonce)">
+                                Date limite
+                            </label>
+                            {{ form.date_limite }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold" style="color: var(--tooma-violet-fonce)">
+                            Assigner à
+                        </label>
+                        {{ form.assigne_a }}
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn-tooma-jaune btn flex-fill fw-bold">
+                            <i class="bi bi-check-lg"></i> Créer la tâche
+                        </button>
+                        <a href="{% url 'detail_projet' projet.pk %}" class="btn btn-outline-secondary flex-fill">
+                            Annuler
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

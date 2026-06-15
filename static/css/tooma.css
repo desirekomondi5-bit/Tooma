@@ -1,0 +1,181 @@
+:root {
+    --tooma-violet: #6C3DE0;
+    --tooma-violet-fonce: #4A1FA8;
+    --tooma-violet-clair: #EDE7FF;
+    --tooma-jaune: #F5C518;
+    --tooma-jaune-clair: #FFF8DC;
+    --tooma-fond: #F4F6FA;
+    --tooma-texte: #2D2D2D;
+    --tooma-gris: #6C757D;
+}
+
+body {
+    background-color: var(--tooma-fond);
+    color: var(--tooma-texte);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.navbar-tooma {
+    background: linear-gradient(135deg, var(--tooma-violet-fonce), var(--tooma-violet));
+    box-shadow: 0 2px 10px rgba(108, 61, 224, 0.3);
+}
+
+.btn-tooma {
+    background-color: var(--tooma-violet);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    transition: all 0.3s ease;
+}
+
+.btn-tooma:hover {
+    background-color: var(--tooma-violet-fonce);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(108, 61, 224, 0.4);
+}
+
+.btn-tooma-jaune {
+    background-color: var(--tooma-jaune);
+    color: var(--tooma-texte);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.btn-tooma-jaune:hover {
+    background-color: #e0b015;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 197, 24, 0.4);
+}
+
+.card-tooma {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease;
+}
+
+.card-tooma:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(108, 61, 224, 0.15);
+}
+
+.sidebar {
+    background: linear-gradient(180deg, var(--tooma-violet-fonce), var(--tooma-violet));
+    min-height: 100vh;
+    width: 260px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding-top: 20px;
+    z-index: 100;
+}
+
+.sidebar-logo {
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 20px;
+    letter-spacing: 2px;
+}
+
+.sidebar-logo span {
+    color: var(--tooma-jaune);
+}
+
+.sidebar-link {
+    color: rgba(255, 255, 255, 0.8);
+    padding: 12px 25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-left-color: var(--tooma-jaune);
+}
+
+.main-content {
+    margin-left: 260px;
+    padding: 30px;
+    min-height: 100vh;
+}
+
+.badge-tooma {
+    background-color: var(--tooma-violet);
+    color: white;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+}
+
+.badge-jaune {
+    background-color: var(--tooma-jaune);
+    color: var(--tooma-texte);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.page-title {
+    color: var(--tooma-violet-fonce);
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+.notification-badge {
+    background-color: var(--tooma-jaune);
+    color: var(--tooma-texte);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+/* Boutons personnalisés professionnels */
+.btn-tooma-modifier {
+    background-color: var(--tooma-jaune);
+    color: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    padding: 0.4rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+.btn-tooma-modifier:hover {
+    background-color: #e0b010;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.btn-tooma-supprimer {
+    background-color: transparent;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    border-radius: 8px;
+    padding: 0.4rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+.btn-tooma-supprimer:hover {
+    background-color: #dc3545;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
+}

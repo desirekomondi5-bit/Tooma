@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Tâches — Tooma{% endblock %}
+
+{% block contenu %}
+    <h1 class="page-title">Mes Tâches</h1>
+
+    {% if taches %}
+        <div class="row">
+            {% for tache in taches %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">{{ tache.titre }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">{{ tache.description|truncatewords:20 }}</p>
+                            <p class="mb-1">
+                                <strong>Projet :</strong> {{ tache.projet.nom }}
+                            </p>
+                            <p class="mb-1">
+                                <strong>Statut :</strong>
+                                <span class="badge bg-warning text-dark">{{ tache.get_statut_display }}</span>
+                            </p>
+                            <p class="mb-1">
+                                <strong>Priorité :</strong>
+                                <span class="badge bg-secondary">{{ tache.get_priorite_display }}</span>
+                            </p>
+                            <p class="mb-1">
+                                <strong>Assignée à :</strong> {{ tache.assigne_a.get_full_name|default:tache.assigne_a.username }}
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'detail_tache' tache.pk %}" class="btn btn-warning btn-sm">Voir détails</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <p class="mb-0">Aucune tâche trouvée. Vous n'êtes assigné à aucune tâche et vous n'en avez créé aucune.</p>
+        </div>
+    {% endif %}
+{% endblock %}
